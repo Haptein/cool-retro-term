@@ -49,6 +49,16 @@ Loader {
         item.source.scheduleUpdate()
     }
 
+    // Keep the timestamps relative to the clock when it wraps around.
+    Connections {
+        target: timeManager
+
+        function onWrapped(period) {
+            lastUpdate -= period
+            prevLastUpdate -= period
+        }
+    }
+
     function restartBlurSource() {
         prevLastUpdate = timeManager.time
         lastUpdate = prevLastUpdate
@@ -109,8 +119,6 @@ Loader {
 
         ShaderEffect {
             id: burnInShaderEffect
-
-            property real time: timeManager.time
 
             property variant txt_source: kterminalSource
             property variant burnInSource: burnInEffectSource

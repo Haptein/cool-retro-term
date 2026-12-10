@@ -21,6 +21,8 @@ import QtQuick
 import QtQuick.Window
 import QtQuick.Controls
 
+import CoolRetroTerm 1.0
+
 import "menus"
 
 ApplicationWindow {
@@ -34,6 +36,18 @@ ApplicationWindow {
         if (Qt.application.arguments.indexOf("--fullscreen") !== -1)
             fullscreen = true
         visible = true
+    }
+
+    // Whether the window is really on screen (not on another workspace,
+    // minimized or fully covered).
+    property WindowMonitor windowMonitor: WindowMonitor {
+        window: terminalWindow
+    }
+
+    // Each window has its own effects clock, so that it can follow the state
+    // of that window. It is found by name from the shaders of the window.
+    property TimeManager timeManager: TimeManager {
+        exposed: windowMonitor.exposed
     }
 
     minimumWidth: 320

@@ -85,16 +85,15 @@ ColumnLayout {
                 Layout.fillWidth: true
                 Layout.columnSpan: 2
                 id: effectsFpsSlider
-                onValueChanged: appSettings.effectsFrameSkip = Math.round(value)
-                stepSize: 1
-                enabled: true
+                onMoved: appSettings.effectsFps = Math.round(value)
+                stepSize: 5
+                snapMode: Slider.SnapAlways
                 from: 5
-                to: 1
-                value: appSettings.effectsFrameSkip
+                to: 120
+                value: appSettings.effectsFps
             }
-
             SizedLabel {
-                text: Math.round(100 / Math.max(1, Math.round(effectsFpsSlider.value))) + "%"
+                text: Math.round(effectsFpsSlider.value)
             }
             Label {
                 text: qsTr("Texture Quality")

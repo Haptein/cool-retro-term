@@ -28,10 +28,6 @@ QtObject {
         onInitializedSettings: appRoot.createWindow()
     }
 
-    property TimeManager timeManager: TimeManager {
-        enableTimer: windowsModel.count > 0
-    }
-
     property SettingsWindow settingsWindow: SettingsWindow {
         visible: false
     }

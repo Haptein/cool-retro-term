@@ -45,7 +45,8 @@ QtObject {
     property bool showTerminalSize: true
     property real windowScaling: 1.0
 
-    property int effectsFrameSkip: 3
+    // Animated effects per second.
+    property int effectsFps: 60
     property bool verbose: false
 
     property real bloomQuality: 0.5
@@ -159,7 +160,7 @@ QtObject {
 
     function composeSettingsString() {
         var settings = {
-            "effectsFrameSkip": effectsFrameSkip,
+            "effectsFps": effectsFps,
             "windowScaling": windowScaling,
             "showTerminalSize": showTerminalSize,
             "fontScaling": fontScaling,
@@ -245,7 +246,7 @@ QtObject {
         showTerminalSize = settings.showTerminalSize
                 !== undefined ? settings.showTerminalSize : showTerminalSize
 
-        effectsFrameSkip = settings.effectsFrameSkip !== undefined ? settings.effectsFrameSkip : effectsFrameSkip
+        effectsFps = settings.effectsFps !== undefined ? settings.effectsFps : effectsFps
         windowScaling = settings.windowScaling
                 !== undefined ? settings.windowScaling : windowScaling
 
