@@ -67,6 +67,9 @@ pushd "$BUILD_DIR"
 export EXTRA_PLATFORM_PLUGINS="libqwayland.so;"
 export EXTRA_QT_MODULES="sql;waylandcompositor;waylandclient"
 export DEPLOY_PLATFORM_THEMES=true
+# The strip bundled with linuxdeploy does not know the .relr.dyn sections of
+# libraries from recent distributions and fails on them.
+export NO_STRIP="${NO_STRIP:-1}"
 export LINUXDEPLOY_EXCLUDED_LIBRARIES="libmysqlclient.so;libqsqlmimer.so;libqsqlmysql.so;libqsqlodbc.so;libqsqlpsql.so;libqsqloci.so;libqsqlibase.so"
 
 "$LINUXDEPLOY" \
