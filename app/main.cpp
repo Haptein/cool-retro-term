@@ -92,7 +92,14 @@ int main(int argc, char *argv[])
     app.setOrganizationDomain(QStringLiteral("cool-retro-term"));
     app.setApplicationVersion(appVersion);
 
-    KDSingleApplication singleApp(QStringLiteral("cool-retro-term"));
+    // CRT_STANDALONE runs an independent instance next to an already running
+    // one (used for development and benchmarking) instead of asking the running
+    // instance to open a new window.
+    const bool standalone = qEnvironmentVariableIsSet("CRT_STANDALONE");
+    const QString singleAppName = standalone
+            ? QStringLiteral("cool-retro-term-standalone-%1").arg(QCoreApplication::applicationPid())
+            : QStringLiteral("cool-retro-term");
+    KDSingleApplication singleApp(singleAppName);
 
     if (!singleApp.isPrimaryInstance()) {
         if (singleApp.sendMessage("new-window"))
@@ -133,6 +140,10 @@ int main(int argc, char *argv[])
 
     engine.rootContext()->setContextProperty("workdir", getNamedArgument(args, "--workdir", QDir::currentPath()));
     engine.rootContext()->setContextProperty("fileIO", &fileIO);
+
+    // Effects rate override used by scripts/bench.py to measure at a fixed
+    // frame rate (0: not set).
+    engine.rootContext()->setContextProperty("benchFps", qEnvironmentVariableIntValue("CRT_BENCH_FPS"));
 
     // Manage import paths for Linux and OSX. They are searched before the
     // system ones, so that the QMLTermWidget built with the application is

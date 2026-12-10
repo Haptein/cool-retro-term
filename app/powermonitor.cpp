@@ -18,6 +18,12 @@ const QString onBatteryProperty = QStringLiteral("OnBattery");
 PowerMonitor::PowerMonitor(QObject *parent)
     : QObject(parent)
 {
+    // CRT_BENCH_BATTERY=0|1 forces the state, to test without unplugging.
+    if (qEnvironmentVariableIsSet("CRT_BENCH_BATTERY")) {
+        m_onBattery = qEnvironmentVariableIntValue("CRT_BENCH_BATTERY") != 0;
+        return;
+    }
+
 #ifdef QT_DBUS_LIB
     QDBusConnection bus = QDBusConnection::systemBus();
     if (!bus.isConnected())

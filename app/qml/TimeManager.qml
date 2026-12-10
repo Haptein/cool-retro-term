@@ -72,8 +72,11 @@ QtObject {
     readonly property int baseFps: onBattery ? appSettings.effectsFpsBattery
                                              : appSettings.effectsFps
 
-    // Effects per second.
-    readonly property int fps: idle ? Math.min(appSettings.effectsFpsIdle, baseFps) : baseFps
+    // Effects per second. benchFps is set by scripts/bench.py to measure at a
+    // fixed frame rate.
+    readonly property int fps: benchFps > 0 ? benchFps
+                             : idle ? Math.min(appSettings.effectsFpsIdle, baseFps)
+                             : baseFps
 
     // CLOCK ///////////////////////////////////////////////////////////////////
 
