@@ -29,6 +29,7 @@ Loader {
 
     property real lastUpdate: 0
     property real prevLastUpdate: 0
+    property bool _updatePending: false
 
     property real burnIn: appSettings.burnIn
     property real burnInFadeTime: 1 / Utils.lint(_minBurnInFadeTime, _maxBurnInFadeTime, burnIn)
@@ -44,11 +45,18 @@ Loader {
     anchors.fill: parent
 
     function completelyUpdate() {
-        let newTime = timeManager.time
-        if (newTime > lastUpdate) {
+        // An update decays the trail by the time between prevLastUpdate and
+        // lastUpdate. That interval starts where the previous update that was
+        // drawn ended: updates that arrive before it is drawn extend its
+        // interval, and one that arrives within the same step of the clock
+        // decays nothing, instead of the same interval once more.
+        if (!_updatePending) {
             prevLastUpdate = lastUpdate
-            lastUpdate = newTime
+            _updatePending = true
         }
+        let newTime = timeManager.time
+        if (newTime > lastUpdate)
+            lastUpdate = newTime
 
         item.source.scheduleUpdate()
     }
@@ -66,6 +74,7 @@ Loader {
     function restartBlurSource() {
         prevLastUpdate = timeManager.time
         lastUpdate = prevLastUpdate
+        _updatePending = true
         completelyUpdate()
     }
 
@@ -87,6 +96,8 @@ Loader {
             smooth: true
 
             visible: false
+
+            onScheduledUpdateCompleted: burnInEffect._updatePending = false
 
             Connections {
                 target: kterminal
