@@ -122,10 +122,11 @@ float randomPass(vec2 coords){
 
 vec3 convertWithChroma(vec3 inColor) {
 #if CRT_CHROMA == 1
+    // Same as mix(backgroundColor, foreground, grey) with
+    // foreground = mix(fontColor, inColor * fontColor / grey, chromaColor),
+    // with the multiplication by grey carried out: no division per pixel.
     float grey = rgb2grey(inColor);
-    float denom = max(grey, 0.0001);
-    vec3 foregroundColor = mix(fontColor.rgb, inColor * fontColor.rgb / denom, chromaColor);
-    return mix(backgroundColor.rgb, foregroundColor, grey);
+    return backgroundColor.rgb * (1.0 - grey) + fontColor.rgb * mix(vec3(grey), inColor, chromaColor);
 #else
     return mix(backgroundColor.rgb, fontColor.rgb, rgb2grey(inColor));
 #endif
