@@ -63,7 +63,14 @@ ApplicationWindow {
 
     property real normalizedWindowScale: 1024 / ((0.5 * width + 0.5 * height))
 
-    color: "#00000000"
+    // A window with an alpha channel has to be blended with what is behind it
+    // by the compositor on every frame, and can never be scanned out directly
+    // when fullscreen. Only ask for one when the window is translucent.
+    readonly property bool opaqueWindow: appSettings.windowOpacity >= 1
+    color: opaqueWindow ? "#000000" : "#00000000"
+
+    // The alpha channel is chosen when the native window is created.
+    onOpaqueWindowChanged: if (visible) Qt.callLater(windowMonitor.recreateNativeWindow)
 
     title: terminalTabs.currentTitle
 

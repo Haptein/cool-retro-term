@@ -24,6 +24,16 @@ void WindowMonitor::setWindow(QQuickWindow *window)
     emit windowChanged();
 }
 
+void WindowMonitor::recreateNativeWindow()
+{
+    if (!m_window || !m_window->handle())
+        return;
+
+    const QWindow::Visibility visibility = m_window->visibility();
+    m_window->destroy();
+    m_window->setVisibility(visibility);
+}
+
 bool WindowMonitor::eventFilter(QObject *watched, QEvent *event)
 {
     if (watched == m_window && event->type() == QEvent::Expose)

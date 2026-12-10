@@ -22,6 +22,10 @@ public:
 
     bool exposed() const { return m_exposed; }
 
+    // Destroys and recreates the native window, keeping its state. Needed for
+    // changes that only apply at creation, such as having an alpha channel.
+    Q_INVOKABLE void recreateNativeWindow();
+
 signals:
     void windowChanged();
     void exposedChanged();
