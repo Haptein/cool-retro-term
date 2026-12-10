@@ -32,12 +32,35 @@ QtObject {
 
     property PowerMonitor powerMonitor: PowerMonitor { }
 
-    property SettingsWindow settingsWindow: SettingsWindow {
-        visible: false
+    // The settings and about windows are only created when first opened: they
+    // are rarely used, and building them costs startup time and memory.
+    property SettingsWindow settingsWindow: null
+    property AboutDialog aboutDialog: null
+
+    property Component settingsWindowComponent: Component {
+        SettingsWindow { visible: false }
     }
 
-    property AboutDialog aboutDialog: AboutDialog {
-        visible: false
+    property Component aboutDialogComponent: Component {
+        AboutDialog { visible: false }
+    }
+
+    function showWindow(window) {
+        window.show()
+        window.requestActivate()
+        window.raise()
+    }
+
+    function showSettings() {
+        if (!settingsWindow)
+            settingsWindow = settingsWindowComponent.createObject(null)
+        showWindow(settingsWindow)
+    }
+
+    function showAbout() {
+        if (!aboutDialog)
+            aboutDialog = aboutDialogComponent.createObject(null)
+        showWindow(aboutDialog)
     }
 
     property Component windowComponent: Component {

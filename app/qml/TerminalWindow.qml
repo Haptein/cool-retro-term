@@ -98,11 +98,7 @@ ApplicationWindow {
     Action {
         id: showsettingsAction
         text: qsTr("Settings")
-        onTriggered: {
-            settingsWindow.show()
-            settingsWindow.requestActivate()
-            settingsWindow.raise()
-        }
+        onTriggered: appRoot.showSettings()
     }
     Action {
         id: copyAction
@@ -129,11 +125,7 @@ ApplicationWindow {
     Action {
         id: showAboutAction
         text: qsTr("About")
-        onTriggered: {
-            aboutDialog.show()
-            aboutDialog.requestActivate()
-            aboutDialog.raise()
-        }
+        onTriggered: appRoot.showAbout()
     }
     Action {
         id: newTabAction
