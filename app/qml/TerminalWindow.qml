@@ -31,6 +31,8 @@ ApplicationWindow {
 
     // Show the window once it is ready.
     Component.onCompleted: {
+        if (Qt.application.arguments.indexOf("--fullscreen") !== -1)
+            fullscreen = true
         visible = true
     }
 
