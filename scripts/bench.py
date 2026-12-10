@@ -308,7 +308,7 @@ def run_once(args, config, workload):
     with tempfile.TemporaryDirectory(prefix="crt-bench-") as tmp:
         prepare_data_home(tmp, spec.get("profile", {}), spec.get("settings", {}))
         env = dict(os.environ)
-        for name in ("CRT_BENCH_FPS", "CRT_BENCH_KEYS", "CRT_BENCH_BATTERY", "CRT_BENCH_GRAB"):
+        for name in ("CRT_BENCH_FPS", "CRT_BENCH_KEYS", "CRT_BENCH_BATTERY", "CRT_BENCH_GRAB", "CRT_BENCH_GRAB_MS"):
             env.pop(name, None)
         env.update(XDG_DATA_HOME=tmp, CRT_STANDALONE="1", CRT_BENCH="1")
         env.update(spec.get("env", {}))

@@ -40,8 +40,20 @@ void WindowMonitor::setWindow(QQuickWindow *window)
                     Qt::DirectConnection);
             m_benchTimer.start();
         }
-        if (qEnvironmentVariableIsSet("CRT_BENCH_GRAB"))
-            QTimer::singleShot(4000, this, &WindowMonitor::grabWindow);
+        if (qEnvironmentVariableIsSet("CRT_BENCH_GRAB")) {
+            // CRT_BENCH_GRAB_MS=<ms>[,<ms>...]: when to take the screenshots.
+            const QStringList times = qEnvironmentVariable("CRT_BENCH_GRAB_MS", QStringLiteral("4000"))
+                    .split(QLatin1Char(','), Qt::SkipEmptyParts);
+            for (qsizetype i = 0; i < times.size(); ++i) {
+                QTimer *timer = new QTimer(this);
+                timer->setSingleShot(true);
+                timer->setTimerType(Qt::PreciseTimer);
+                connect(timer, &QTimer::timeout, this, [this, i, count = times.size()]() {
+                    grabWindow(count > 1 ? int(i) : -1);
+                });
+                timer->start(times.at(i).toInt());
+            }
+        }
         const int keysPerSecond = qEnvironmentVariableIntValue("CRT_BENCH_KEYS");
         if (keysPerSecond > 0) {
             m_keyTimer.setInterval(1000 / keysPerSecond);
@@ -83,12 +95,21 @@ void WindowMonitor::updateExposed()
     emit exposedChanged();
 }
 
-void WindowMonitor::grabWindow()
+// With several screenshots their number is inserted before the extension.
+void WindowMonitor::grabWindow(int index)
 {
     if (!m_window)
         return;
-    const QString path = qEnvironmentVariable("CRT_BENCH_GRAB");
-    if (!m_window->grabWindow().save(path))
+    QString path = qEnvironmentVariable("CRT_BENCH_GRAB");
+    if (index >= 0) {
+        const qsizetype dot = path.lastIndexOf(QLatin1Char('.'));
+        path.insert(dot < 0 ? path.size() : dot, QStringLiteral("-%1").arg(index, 3, 10, QLatin1Char('0')));
+    }
+    const qint64 grabbedAt = m_benchClock.isValid() ? m_benchClock.elapsed() : 0;
+    const QImage image = m_window->grabWindow();
+    if (index >= 0)
+        std::fprintf(stderr, "CRTBENCH grab=%d ms=%lld\n", index, static_cast<long long>(grabbedAt));
+    if (!image.save(path))
         std::fprintf(stderr, "CRTBENCH could not save %s\n", qPrintable(path));
 }
 

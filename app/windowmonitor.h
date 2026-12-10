@@ -15,7 +15,8 @@
 //
 // With CRT_BENCH set it also prints the number of presented frames once per
 // second to stderr, for scripts/bench.py. CRT_BENCH_GRAB=<file.png> saves a
-// screenshot of the window a few seconds after it is shown, and
+// screenshot of the window a few seconds after it is shown (or at the times
+// given by CRT_BENCH_GRAB_MS), and
 // CRT_BENCH_KEYS=<n> types n characters per second into the window.
 class WindowMonitor : public QObject
 {
@@ -45,7 +46,7 @@ protected:
 private:
     void updateExposed();
     void printBenchLine();
-    void grabWindow();
+    void grabWindow(int index);
     void typeKey();
 
     QPointer<QQuickWindow> m_window;
