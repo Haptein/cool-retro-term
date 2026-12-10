@@ -117,6 +117,28 @@ Item{
         fullCursorHeight: true
         blinkingCursor: appSettings.blinkingCursor
 
+        // Activity keeps the effects at their full rate (see TimeManager).
+        // Keys are only observed here, the terminal still handles them.
+        Keys.onPressed: function(event) {
+            timeManager.noteActivity()
+            event.accepted = false
+        }
+
+        // Output counts as activity only when sustained: the cursor blinking
+        // or a status line refreshing now and then repaint the terminal too.
+        property real _paintWindowStartMs: 0
+        property int _paintCount: 0
+        onImagePainted: {
+            var now = Date.now()
+            if (now - _paintWindowStartMs > 1000) {
+                _paintWindowStartMs = now
+                _paintCount = 0
+            }
+            _paintCount += 1
+            if (_paintCount > 3)
+                timeManager.noteActivity()
+        }
+
         colorScheme: "cool-retro-term"
 
         session: QMLTermSession {
@@ -220,6 +242,7 @@ Item{
         anchors.fill: parent
         cursorShape: kterminal.terminalUsesMouse ? Qt.ArrowCursor : Qt.IBeamCursor
         onWheel: function(wheel) {
+            timeManager.noteActivity()
             if (wheel.modifiers & Qt.ControlModifier) {
                wheel.angleDelta.y > 0 ? zoomIn.trigger() : zoomOut.trigger();
             } else {
@@ -232,6 +255,7 @@ Item{
             kterminal.simulateMouseDoubleClick(coord.x, coord.y, mouse.button, mouse.buttons, mouse.modifiers);
         }
         onPressed: function(mouse) {
+            timeManager.noteActivity()
             kterminal.forceActiveFocus()
             if ((!kterminal.terminalUsesMouse || mouse.modifiers & Qt.ShiftModifier) && mouse.button == Qt.RightButton) {
                 contextmenu.popup();

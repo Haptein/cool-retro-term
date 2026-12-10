@@ -45,8 +45,12 @@ QtObject {
     property bool showTerminalSize: true
     property real windowScaling: 1.0
 
-    // Animated effects per second.
+    // Animated effects per second: on mains power, on battery, and when
+    // nothing has happened in the window for idleTimeout seconds (0: never).
     property int effectsFps: 60
+    property int effectsFpsBattery: 30
+    property int effectsFpsIdle: 10
+    property int idleTimeout: 60
     property bool verbose: false
 
     property real bloomQuality: 0.5
@@ -161,6 +165,9 @@ QtObject {
     function composeSettingsString() {
         var settings = {
             "effectsFps": effectsFps,
+            "effectsFpsBattery": effectsFpsBattery,
+            "effectsFpsIdle": effectsFpsIdle,
+            "idleTimeout": idleTimeout,
             "windowScaling": windowScaling,
             "showTerminalSize": showTerminalSize,
             "fontScaling": fontScaling,
@@ -247,6 +254,9 @@ QtObject {
                 !== undefined ? settings.showTerminalSize : showTerminalSize
 
         effectsFps = settings.effectsFps !== undefined ? settings.effectsFps : effectsFps
+        effectsFpsBattery = settings.effectsFpsBattery !== undefined ? settings.effectsFpsBattery : effectsFpsBattery
+        effectsFpsIdle = settings.effectsFpsIdle !== undefined ? settings.effectsFpsIdle : effectsFpsIdle
+        idleTimeout = settings.idleTimeout !== undefined ? settings.idleTimeout : idleTimeout
         windowScaling = settings.windowScaling
                 !== undefined ? settings.windowScaling : windowScaling
 

@@ -48,6 +48,7 @@ ApplicationWindow {
     // of that window. It is found by name from the shaders of the window.
     property TimeManager timeManager: TimeManager {
         exposed: windowMonitor.exposed
+        onBattery: powerMonitor.onBattery
     }
 
     minimumWidth: 320

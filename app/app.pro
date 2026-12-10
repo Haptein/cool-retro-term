@@ -1,4 +1,6 @@
 QT += qml quick widgets sql quickcontrols2
+# UPower (battery state) is reached over D-Bus.
+linux: QT += dbus
 TARGET = cool-retro-term
 APP_VERSION = $$system(git -C $$PWD/.. describe --tags --always --dirty=-dirty)
 isEmpty(APP_VERSION): APP_VERSION = "unknown"
@@ -21,12 +23,14 @@ HEADERS += \
     fileio.h \
     fontmanager.h \
     fontlistmodel.h \
+    powermonitor.h \
     windowmonitor.h
 
 SOURCES += main.cpp \
     fileio.cpp \
     fontmanager.cpp \
     fontlistmodel.cpp \
+    powermonitor.cpp \
     windowmonitor.cpp
 
 macx:ICON = icons/crt.icns

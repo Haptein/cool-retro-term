@@ -34,8 +34,48 @@ QtObject {
     // Whether the window showing the effects is on screen.
     property bool exposed: true
 
+    // RATE POLICY /////////////////////////////////////////////////////////////
+    // The rate is lower on battery, and lower still when nothing has happened
+    // in the window for a while. Text is never delayed by this, only the
+    // animated effects step less often.
+
+    property bool onBattery: false
+
+    // No keyboard or mouse input and no sustained output for idleTimeout.
+    property bool idle: false
+    property real _lastActivityMs: Date.now()
+
+    function noteActivity() {
+        _lastActivityMs = Date.now()
+        if (idle)
+            idle = false
+    }
+
+    readonly property bool _idleEnabled: appSettings.idleTimeout > 0
+    on_IdleEnabledChanged: noteActivity()
+
+    // Coming back to the window counts as activity.
+    onExposedChanged: if (exposed) noteActivity()
+
+    // Activity only records a timestamp, which is checked a few times per
+    // timeout. Once idle nothing runs until the next activity.
+    property var idleCheck: Timer {
+        interval: Math.max(250, Math.min(5000, appSettings.idleTimeout * 250))
+        repeat: true
+        running: timeManager._idleEnabled && timeManager.exposed && !timeManager.idle
+        onTriggered: {
+            if (Date.now() - timeManager._lastActivityMs >= appSettings.idleTimeout * 1000)
+                timeManager.idle = true
+        }
+    }
+
+    readonly property int baseFps: onBattery ? appSettings.effectsFpsBattery
+                                             : appSettings.effectsFps
+
     // Effects per second.
-    readonly property int fps: appSettings.effectsFps
+    readonly property int fps: idle ? Math.min(appSettings.effectsFpsIdle, baseFps) : baseFps
+
+    // CLOCK ///////////////////////////////////////////////////////////////////
 
     // Without any animated effect nothing depends on time, so the clock stops
     // and an idle terminal is not redrawn at all.

@@ -19,6 +19,8 @@
 *******************************************************************************/
 import QtQuick 2.2
 
+import CoolRetroTerm 1.0
+
 import "menus"
 
 QtObject {
@@ -27,6 +29,8 @@ QtObject {
     property ApplicationSettings appSettings: ApplicationSettings {
         onInitializedSettings: appRoot.createWindow()
     }
+
+    property PowerMonitor powerMonitor: PowerMonitor { }
 
     property SettingsWindow settingsWindow: SettingsWindow {
         visible: false

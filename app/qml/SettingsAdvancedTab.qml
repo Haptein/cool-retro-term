@@ -96,6 +96,57 @@ ColumnLayout {
                 text: Math.round(effectsFpsSlider.value)
             }
             Label {
+                text: qsTr("Effects FPS (Battery)")
+            }
+            Slider {
+                Layout.fillWidth: true
+                Layout.columnSpan: 2
+                id: effectsFpsBatterySlider
+                onMoved: appSettings.effectsFpsBattery = Math.round(value)
+                stepSize: 5
+                snapMode: Slider.SnapAlways
+                from: 5
+                to: 120
+                value: appSettings.effectsFpsBattery
+            }
+            SizedLabel {
+                text: Math.round(effectsFpsBatterySlider.value)
+            }
+            Label {
+                text: qsTr("Effects FPS (Idle)")
+            }
+            Slider {
+                Layout.fillWidth: true
+                Layout.columnSpan: 2
+                id: effectsFpsIdleSlider
+                onMoved: appSettings.effectsFpsIdle = Math.round(value)
+                stepSize: 1
+                snapMode: Slider.SnapAlways
+                from: 1
+                to: 60
+                value: appSettings.effectsFpsIdle
+            }
+            SizedLabel {
+                text: Math.round(effectsFpsIdleSlider.value)
+            }
+            Label {
+                text: qsTr("Idle After")
+            }
+            Slider {
+                Layout.fillWidth: true
+                Layout.columnSpan: 2
+                id: idleTimeoutSlider
+                onMoved: appSettings.idleTimeout = Math.round(value)
+                stepSize: 10
+                snapMode: Slider.SnapAlways
+                from: 0
+                to: 600
+                value: appSettings.idleTimeout
+            }
+            SizedLabel {
+                text: idleTimeoutSlider.value > 0 ? Math.round(idleTimeoutSlider.value) + "s" : qsTr("Off")
+            }
+            Label {
                 text: qsTr("Texture Quality")
             }
             Slider {
