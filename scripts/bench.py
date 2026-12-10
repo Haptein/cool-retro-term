@@ -69,6 +69,8 @@ WORKLOADS = {
                    "env": {"CRT_BENCH_BATTERY": "1"}},
     "idle-timeout": {"cmd": "sleep 100000", "profile": {"blinkingCursor": True},
                      "settings": {"idleTimeout": 2}},
+    "idle-stopped": {"cmd": "sleep 100000", "profile": {"blinkingCursor": True},
+                     "settings": {"idleTimeout": 2, "effectsFpsIdle": 0}},
 }
 # Upper bounds for shader experiments: the same idle screen with an effect off.
 WORKLOADS["idle-noburn"] = {"cmd": "sleep 100000", "profile": {"blinkingCursor": False, "burnIn": 0}}

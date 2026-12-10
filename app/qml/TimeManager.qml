@@ -78,6 +78,11 @@ QtObject {
                              : idle ? Math.min(appSettings.effectsFpsIdle, baseFps)
                              : baseFps
 
+    // The idle rate can be 0: the clock stands still and the window is only
+    // redrawn when the terminal changes. What would look wrong standing still
+    // (the glowing line, burn-in trails that never fade) is hidden meanwhile.
+    readonly property bool frozen: fps <= 0
+
     // CLOCK ///////////////////////////////////////////////////////////////////
 
     // Without any animated effect nothing depends on time, so the clock stops
@@ -121,7 +126,7 @@ QtObject {
     property var driver: Timer {
         interval: Math.max(1, Math.round(1000 / Math.max(1, timeManager.fps)))
         repeat: true
-        running: timeManager.exposed && timeManager.animatedEffects
+        running: timeManager.exposed && timeManager.animatedEffects && !timeManager.frozen
         onRunningChanged: if (running) timeManager._advance()
         onTriggered: timeManager._advance()
     }

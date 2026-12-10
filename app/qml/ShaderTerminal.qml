@@ -28,7 +28,8 @@ Item {
         // Sampling the burn-in buffer on every pixel of every frame is a large
         // part of the cost of a frame, so use the shader without it while there
         // is no trail to show.
-        var burnInVisible = !(burnInEffect && burnInEffect.decayed) || cursorGhostActive;
+        // Nor while the clock stands still, as the trail would never fade.
+        var burnInVisible = !timeManager.frozen && (!(burnInEffect && burnInEffect.decayed) || cursorGhostActive);
         var burnInOn = appSettings.burnIn > 0 && burnInVisible ? 1 : 0;
         var frameOn = appSettings.frameEnabled ? 1 : 0;
         var chromaOn = appSettings.chromaColor > 0 ? 1 : 0;
@@ -86,7 +87,7 @@ Item {
 
     property bool _cursorGhost: false
     property real _cursorGhostStart: 0
-    readonly property bool cursorGhostActive: _cursorGhost && _cursorPicture != null
+    readonly property bool cursorGhostActive: _cursorGhost && _cursorPicture != null && !timeManager.frozen
                                               && (timeManager.time - _cursorGhostStart) * burnInEffect.burnInFadeTime < 1
 
     function _syncBlink() {
@@ -98,7 +99,7 @@ Item {
             if (_showCursorPicture) {
                 // The cursor is hidden by going back to the terminal's picture.
                 _showCursorPicture = false
-                if (appSettings.burnIn > 0 && burnInEffect.decayed) {
+                if (appSettings.burnIn > 0 && burnInEffect.decayed && !timeManager.frozen) {
                     _cursorGhostStart = timeManager.time
                     _cursorGhost = true
                 }
@@ -212,7 +213,13 @@ Item {
         property real flickering: appSettings.flickering
         property real horizontalSync: appSettings.horizontalSync
         property real horizontalSyncStrength: Utils.lint(0.05, 0.35, horizontalSync)
-        property real glowingLine: appSettings.glowingLine * 0.2
+        // A glowing line that stands still is hard to miss: fade it out
+        // while the clock is stopped.
+        property real glowingLineVisibility: timeManager.frozen ? 0 : 1
+        Behavior on glowingLineVisibility {
+            NumberAnimation { duration: 500 }
+        }
+        property real glowingLine: appSettings.glowingLine * 0.2 * glowingLineVisibility
 
         // Fast burnin properties
         property real burnIn: appSettings.burnIn

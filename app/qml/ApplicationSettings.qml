@@ -47,6 +47,7 @@ QtObject {
 
     // Animated effects per second: on mains power, on battery, and when
     // nothing has happened in the window for idleTimeout seconds (0: never).
+    // The idle rate can be 0, which stops the effects until something happens.
     property int effectsFps: 60
     property int effectsFpsBattery: 30
     property int effectsFpsIdle: 10

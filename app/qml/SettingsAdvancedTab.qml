@@ -122,7 +122,7 @@ ColumnLayout {
                 onMoved: appSettings.effectsFpsIdle = Math.round(value)
                 stepSize: 1
                 snapMode: Slider.SnapAlways
-                from: 1
+                from: 0
                 to: 60
                 value: appSettings.effectsFpsIdle
             }
