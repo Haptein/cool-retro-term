@@ -130,12 +130,12 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("workdir", getNamedArgument(args, "--workdir", QDir::currentPath()));
     engine.rootContext()->setContextProperty("fileIO", &fileIO);
 
-    // Manage import paths for Linux and OSX.
-    QStringList importPathList = engine.importPathList();
-    importPathList.append(QCoreApplication::applicationDirPath() + "/qmltermwidget");
-    importPathList.append(QCoreApplication::applicationDirPath() + "/../PlugIns");
-    importPathList.append(QCoreApplication::applicationDirPath() + "/../../../qmltermwidget");
-    engine.setImportPathList(importPathList);
+    // Manage import paths for Linux and OSX. They are searched before the
+    // system ones, so that the QMLTermWidget built with the application is
+    // used even when another version is installed system-wide.
+    engine.addImportPath(QCoreApplication::applicationDirPath() + "/../../../qmltermwidget");
+    engine.addImportPath(QCoreApplication::applicationDirPath() + "/../PlugIns");
+    engine.addImportPath(QCoreApplication::applicationDirPath() + "/qmltermwidget");
 
     engine.load(QUrl(QStringLiteral ("qrc:/main.qml")));
 
