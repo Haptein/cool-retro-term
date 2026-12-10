@@ -37,6 +37,10 @@ Loader {
 
     active: appSettings.burnIn !== 0
 
+    // Once the trail has completely faded the burn-in buffer contributes
+    // nothing to the picture until the terminal changes again.
+    readonly property bool decayed: (timeManager.time - lastUpdate) * burnInFadeTime >= 1
+
     anchors.fill: parent
 
     function completelyUpdate() {

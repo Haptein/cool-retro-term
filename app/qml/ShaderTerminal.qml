@@ -25,7 +25,11 @@ import "utils.js" as Utils
 Item {
     function dynamicFragmentPath() {
         var rasterMode = appSettings.rasterization;
-        var burnInOn = appSettings.burnIn > 0 ? 1 : 0;
+        // Sampling the burn-in buffer on every pixel of every frame is a large
+        // part of the cost of a frame, so use the shader without it while there
+        // is no trail to show.
+        var burnInVisible = !(burnInEffect && burnInEffect.decayed);
+        var burnInOn = appSettings.burnIn > 0 && burnInVisible ? 1 : 0;
         var frameOn = appSettings.frameEnabled ? 1 : 0;
         var chromaOn = appSettings.chromaColor > 0 ? 1 : 0;
         return "qrc:/shaders/terminal_dynamic_raster" + rasterMode +
