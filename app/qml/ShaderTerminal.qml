@@ -28,7 +28,7 @@ Item {
         // Sampling the burn-in buffer on every pixel of every frame is a large
         // part of the cost of a frame, so use the shader without it while there
         // is no trail to show.
-        var burnInVisible = !(burnInEffect && burnInEffect.decayed);
+        var burnInVisible = !(burnInEffect && burnInEffect.decayed) || cursorGhostActive;
         var burnInOn = appSettings.burnIn > 0 && burnInVisible ? 1 : 0;
         var frameOn = appSettings.frameEnabled ? 1 : 0;
         var chromaOn = appSettings.chromaColor > 0 ? 1 : 0;
@@ -55,6 +55,126 @@ Item {
     property BurnInEffect burnInEffect
     property ShaderEffectSource bloomSource
 
+    // CURSOR BLINK ////////////////////////////////////////////////////////////
+    // A blink of the cursor changes one cell, but repainting it sends the whole
+    // screen through the effects again, twice per second. Instead, while the
+    // screen does not change, the terminal keeps the cursor painted hidden
+    // (frameBuffer), a copy of the finished picture with the cursor shown is
+    // kept next to it (cursorPicture), and a blink only switches between the
+    // two. The trail of a cursor hidden this way is drawn from the picture that
+    // still shows it.
+    //
+    // The copy is taken when the cursor is first hidden after the screen
+    // changed; that blink and the ones before it are repainted as usual.
+
+    // The terminal display (QMLTermWidget).
+    property Item blinkTerminal
+
+    // Only when the trail has faded before the next blink (which comes after
+    // half a second at the earliest); otherwise blinks are repainted as usual.
+    readonly property real _trailSeconds: appSettings.burnIn > 0 && burnInEffect
+                                          ? 1 / burnInEffect.burnInFadeTime : 0
+    readonly property bool blinkSwapEnabled: blinkTerminal != null && blinkTerminal.blinkingCursor === true
+                                             && _trailSeconds < 0.45
+
+    readonly property ShaderEffectSource _cursorPicture: cursorPictureLoader.item ? cursorPictureLoader.item.picture : null
+    property bool _cursorPictureValid: false
+    property bool _showCursorPicture: false
+    property bool _snapshotPending: false
+    property int _contentSerial: 0
+    property int _snapshotSerial: 0
+
+    property bool _cursorGhost: false
+    property real _cursorGhostStart: 0
+    readonly property bool cursorGhostActive: _cursorGhost && _cursorPicture != null
+                                              && (timeManager.time - _cursorGhostStart) * burnInEffect.burnInFadeTime < 1
+
+    function _syncBlink() {
+        if (!blinkSwapEnabled)
+            return
+
+        var hidden = blinkTerminal.cursorBlinkHidden
+        if (hidden === blinkTerminal.cursorPaintedHidden) {
+            if (_showCursorPicture) {
+                // The cursor is hidden by going back to the terminal's picture.
+                _showCursorPicture = false
+                if (appSettings.burnIn > 0 && burnInEffect.decayed) {
+                    _cursorGhostStart = timeManager.time
+                    _cursorGhost = true
+                }
+            }
+        } else if (!hidden) {
+            if (_cursorPictureValid) {
+                _cursorGhost = false
+                _showCursorPicture = true
+            } else {
+                blinkTerminal.syncCursorBlinkPaint()
+            }
+        } else if (!_snapshotPending && _cursorPicture) {
+            // Keep the picture that shows the cursor, then have it painted hidden.
+            _snapshotPending = true
+            _snapshotSerial = _contentSerial
+            _cursorPicture.scheduleUpdate()
+        }
+    }
+
+    function _snapshotCompleted() {
+        _snapshotPending = false
+        if (!blinkSwapEnabled)
+            return
+
+        var valid = _snapshotSerial === _contentSerial
+                    && blinkTerminal.cursorBlinkHidden && !blinkTerminal.cursorPaintedHidden
+        // Repainted as usual, with its trail from the burn-in buffer.
+        blinkTerminal.syncCursorBlinkPaint()
+        _cursorPictureValid = valid
+        _syncBlink()
+    }
+
+    // The screen changes: back to the terminal's picture, which is repainted
+    // with the cursor as it should be now.
+    function _invalidateCursorPicture() {
+        _contentSerial += 1
+        _cursorPictureValid = false
+        _showCursorPicture = false
+        _cursorGhost = false
+    }
+
+    onBlinkSwapEnabledChanged: {
+        _invalidateCursorPicture()
+        _snapshotPending = false
+        _syncBlink()
+    }
+
+    Binding {
+        target: blinkTerminal
+        property: "deferCursorBlink"
+        value: blinkSwapEnabled
+        when: blinkTerminal != null
+    }
+
+    Connections {
+        target: blinkTerminal
+        ignoreUnknownSignals: true
+
+        function onCursorBlinkHiddenChanged() {
+            _syncBlink()
+        }
+
+        // Emitted before the repaint.
+        function onContentUpdated() {
+            _invalidateCursorPicture()
+        }
+    }
+
+    Connections {
+        target: timeManager
+
+        function onWrapped(period) {
+            _cursorGhostStart -= period
+        }
+    }
+
     property color fontColor: appSettings.fontColor
     property color backgroundColor: appSettings.backgroundColor
 
@@ -76,8 +196,11 @@ Item {
     ShaderEffect {
         id: dynamicShader
 
-        property ShaderEffectSource screenBuffer: frameBuffer
-        property ShaderEffectSource burnInSource: burnInEffect.effectSource
+        property ShaderEffectSource screenBuffer: _showCursorPicture && _cursorPicture ? _cursorPicture : frameBuffer
+        property ShaderEffectSource burnInSource: cursorGhostActive ? _cursorPicture : burnInEffect.effectSource
+        property real burnInFromScreen: cursorGhostActive ? 1 : 0
+        // The burn-in buffer holds the picture before brightness and bloom scaling.
+        property real burnInSourceScale: cursorGhostActive ? (1 + Math.max(bloom, 0)) / staticShader.screen_brightness : 1
         property ShaderEffectSource frameSource: terminalFrameLoader.item
 
         property color fontColor: parent.fontColor
@@ -93,7 +216,7 @@ Item {
 
         // Fast burnin properties
         property real burnIn: appSettings.burnIn
-        property real burnInLastUpdate: burnInEffect.lastUpdate
+        property real burnInLastUpdate: cursorGhostActive ? _cursorGhostStart : burnInEffect.lastUpdate
         property real burnInTime: burnInEffect.burnInFadeTime
 
         property real jitter: appSettings.jitter
@@ -200,5 +323,56 @@ Item {
         visible: false
         sourceItem: staticShader
         hideSource: true
+    }
+
+    // Anything that changes the static picture other than the terminal content.
+    property var _staticSignature: [staticShader.width, staticShader.height, staticShader.source,
+                                    staticShader.bloomSource, staticShader.bloom, staticShader.screenCurvature,
+                                    staticShader.chromaColor, staticShader.rgbShift, staticShader.screen_brightness,
+                                    staticShader.frameShininess, staticShader.frameSize, staticShader.fragmentShader,
+                                    staticShader.fontColor, staticShader.backgroundColor,
+                                    appSettings.bloomQuality, appSettings.windowScaling]
+    on_StaticSignatureChanged: {
+        _invalidateCursorPicture()
+        _syncBlink()
+    }
+
+    Loader {
+        id: cursorPictureLoader
+
+        active: blinkSwapEnabled
+
+        // A layer is only updated when something that is drawn uses it, which
+        // is not the case while the copy is taken: keep one pixel of it in the
+        // scene, under the picture.
+        width: 1
+        height: 1
+        z: -1
+
+        sourceComponent: Item {
+            property alias picture: cursorPicture
+
+            ShaderEffect {
+                id: frameBufferCopy
+
+                property ShaderEffectSource source: frameBuffer
+
+                width: staticShader.width
+                height: staticShader.height
+                blending: false
+                visible: false
+            }
+
+            ShaderEffectSource {
+                id: cursorPicture
+
+                anchors.fill: parent
+                sourceItem: frameBufferCopy
+                hideSource: true
+                live: false
+
+                onScheduledUpdateCompleted: _snapshotCompleted()
+            }
+        }
     }
 }

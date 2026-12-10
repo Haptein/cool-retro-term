@@ -27,6 +27,8 @@ layout(std140, binding = 0) uniform ubuf {
     float frameShininess;
     float frameSize;
     float bloom;
+    float burnInFromScreen;
+    float burnInSourceScale;
 };
 
 layout(binding = 0) uniform sampler2D noiseSource;

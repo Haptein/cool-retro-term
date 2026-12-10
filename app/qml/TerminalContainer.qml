@@ -35,6 +35,7 @@ ShaderTerminal {
 
     source: terminal.mainSource
     burnInEffect: terminal.burnInEffect
+    blinkTerminal: terminal.mainTerminal
     virtualResolution: terminal.virtualResolution
     screenResolution: Qt.size(
         terminalWindow.width * Screen.devicePixelRatio * appSettings.windowScaling,

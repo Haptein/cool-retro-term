@@ -44,6 +44,8 @@ layout(std140, binding = 0) uniform ubuf {
     float frameShininess;
     float frameSize;
     float bloom;
+    float burnInFromScreen;
+    float burnInSourceScale;
 };
 
 layout(binding = 0) uniform sampler2D noiseSource;
@@ -160,9 +162,15 @@ void main() {
     txt_color *= bloomScale;
 
 #if CRT_BURN_IN == 1
-    vec4 txt_blur = texture(burnInSource, staticCoords);
+    // The trail normally comes from the burn-in buffer, which holds the plain
+    // terminal picture and a mask. With burnInFromScreen set it comes from a
+    // finished screen picture instead (the cursor that a blink just hid), which
+    // is already curved and has no mask.
+    vec2 burnInCoords = mix(staticCoords, txt_coords, burnInFromScreen);
+    vec4 txt_blur = texture(burnInSource, burnInCoords);
     float blurDecay = clamp((time - burnInLastUpdate) * burnInTime, 0.0, 1.0);
-    vec3 burnInColor = 0.65 * (txt_blur.rgb - vec3(blurDecay)) * (1.0 - txt_blur.a);
+    float burnInMask = 1.0 - txt_blur.a * (1.0 - burnInFromScreen);
+    vec3 burnInColor = 0.65 * (txt_blur.rgb * burnInSourceScale - vec3(blurDecay)) * burnInMask;
     txt_color = max(txt_color, burnInColor);
 #endif
 
