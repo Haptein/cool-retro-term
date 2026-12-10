@@ -28,3 +28,22 @@ Alternatively, most distributions such as Ubuntu, Fedora or Arch already package
 ## Building
 
 Check out the wiki and follow the instructions on how to build it on [Linux](https://github.com/Swordfish90/cool-retro-term/wiki/Build-Instructions-(Linux)) and [macOS](https://github.com/Swordfish90/cool-retro-term/wiki/Build-Instructions-(macOS)).
+
+### Building an AppImage of this fork
+
+Install the build dependencies (Fedora shown; `wget` and `rsync` are also needed):
+
+    sudo dnf install qt6-qtbase-devel qt6-qtbase-private-devel qt6-qtdeclarative-devel \
+        qt6-qtshadertools-devel qt6-qt5compat-devel gcc-c++ make
+
+Clone with submodules (or run `git submodule update --init --recursive` in an existing clone), then:
+
+    ./scripts/build-appimage.sh
+
+This builds in `build/appimage`, downloads linuxdeploy on first use, and leaves
+`cool-retro-term-<version>.AppImage` in the current directory. To replace an
+installed AppImage with it:
+
+    mv -f cool-retro-term-*.AppImage /path/to/your/cool_retro_term.appimage
+
+A running terminal keeps using the old file until all its windows are closed.
