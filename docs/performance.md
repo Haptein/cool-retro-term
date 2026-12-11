@@ -158,6 +158,47 @@ not kept: the Vulkan backend of Qt (20 to 30% more per frame than OpenGL on
 this machine), a smaller blur for the reflections on the frame (no measurable gain,
 visibly blotchier), computing per-row values in the vertex stage (slower).
 
+## Frame pacing
+
+The effects are drawn in step with the display. This is not about using less:
+the cost of a frame is the same. It is about frames reaching the screen at
+even intervals, which shows most in the glowing line.
+
+The clock of the effects used to be advanced by a timer of 1000/fps ms,
+rounded to a whole millisecond. At 60 fps that is 17 ms against the 16.67 ms
+of a 60 Hz refresh, so the frames drifted through the refresh cycle, and about
+1.6 times a second two of them fell into one refresh or none did. Now the
+clock is advanced by the window's frame pacer (`app/framepacer.cpp`):
+
+- At the rate of the display, the next step comes when the frame of the
+  previous one has been handed over to the windowing system, which accepts one
+  per refresh.
+- At a lower rate, a step comes every N refreshes. About every two seconds a
+  frame is drawn twice (the same picture) to see how long it waits for the
+  compositor, which tells where in the refresh cycle the steps are; they are
+  kept away from the compositor's deadline, where a small delay would make a
+  frame a refresh late. This is done down to a sixth of the refresh rate;
+  below that the steps only follow the exact period.
+
+Intervals between the frames presented, counted in refreshes on a 60 Hz
+display (from the frame callbacks of the compositor, `WAYLAND_DEBUG=1`):
+
+| | Before | After |
+|---|---|---|
+| 60 fps, fullscreen | 18 uneven in 11.6 s | 7 in 13.5 s |
+| 30 fps, fullscreen | 25 uneven in 11.6 s | 3 to 4 in 13.5 s |
+| 30 fps, in a window | | 5 to 12 in 13.6 s |
+
+What is left comes from the desktop: an empty Qt Quick window with one
+animation had 5 to 7 late frames in 10 s on the same machine.
+
+- The rate reached is the refresh rate divided by a whole number, the nearest
+  to the rate set: on a 60 Hz display a setting of 45 gives 60 and a setting
+  of 25 gives 30.
+- Not measured at higher refresh rates. Above 125 Hz the refresh cycle is too
+  short to place the steps in it, and they only follow the exact period.
+- `CRT_PACER_DEBUG=1` prints what the pacer measures at the lower rates.
+
 ## Things to know
 
 - **Endless output draws more power.** The terminal gets through output more
@@ -174,16 +215,6 @@ visibly blotchier), computing per-row values in the vertex stage (slower).
   noise of the machine.
 - The battery and idle rates were measured by forcing the state
   (`CRT_BENCH_BATTERY=1`, and an idle timeout of 2 s instead of 60 s).
-- **The effects are drawn in step with the display.** The clock of the
-  effects is advanced when the display is ready for a frame instead of by a
-  free-running timer, which used to put two frames into one refresh or none
-  about 1.6 times a second at 60 fps on a 60 Hz display (visible as stutter in
-  the glowing line). What is left, a few late frames in ten seconds, comes
-  from the desktop: an empty Qt Quick window with one animation shows the
-  same. The cost of a frame is unchanged. The rate reached is the refresh
-  rate divided by a whole number, the nearest to the rate set: on a 60 Hz
-  display a setting of 45 gives 60 and a setting of 25 gives 30. Measured at
-  60 Hz only.
 - **The blinking cursor is only switched between two pictures while its
   burn-in trail is shorter than a blink** (0.45 s). The trail of a cursor
   hidden this way is slightly brighter than before, and is cut short when
@@ -201,7 +232,9 @@ Settings → Advanced → Performance:
 | Idle After | 60 s (0 turns it off) |
 
 Only the animated effects (noise, glowing line, sync, jitter, flickering,
-burn-in decay) follow these rates. Text is always drawn immediately.
+burn-in decay) follow these rates. Text is always drawn immediately. The rates
+are rounded to a whole fraction of the display's refresh rate (see
+[Frame pacing](#frame-pacing)).
 
 With an idle rate of 0 the picture stands still until a key is pressed, the
 mouse is used or output arrives: the glowing line fades out and burn-in trails
