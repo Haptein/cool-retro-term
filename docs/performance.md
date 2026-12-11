@@ -107,7 +107,7 @@ GPU.
 ## What each change contributes
 
 Each optimization was measured alone, the first ten against the original code
-and the last three against the fork as it was before them.
+and the last four against the fork as it was before them.
 
 | Change | Effect on its own |
 |---|---|
@@ -124,6 +124,7 @@ and the last three against the fork as it was before them.
 | Font colour conversion without a division per pixel | A frame costs about 5% less GPU time (2.11 → 2.00 ms fullscreen). Colours differ by at most 1/255 in a few pixels. |
 | Two pictures for the blinking cursor | Idle with a blinking cursor: GPU −12 to −14%, which removes about three quarters of what blinking costs over a steady cursor. Nothing otherwise. Costs the buffer mentioned under Memory. |
 | Idle rate of 0 | With a blinking cursor 12 → 2 frames/s when idle, GPU 2.5% → 0.3%. A steady cursor draws nothing at all. |
+| Plain text drawn in batches | Repainting a full screen of text: 8.0 → 1.9 ms of CPU. With log lines arriving 30 times a second: CPU −36% (376 → 240 ms/s), render thread −55%; at 60 lines a second about −30%. GPU time is unchanged. Not for fonts with ligatures (Fira Code and the like), which are drawn as before. |
 
 At the same frame rate (optimized code forced to 240 fps on the 240 Hz
 display) an idle frame costs 23% less GPU time, 17% with a blinking cursor.
@@ -205,6 +206,12 @@ animation had 5 to 7 late frames in 10 s on the same machine.
   than twice as fast, so a program that prints without end runs 2.3 times
   more in the same time. A fixed amount of output finishes in less than half
   the time.
+- **Output at a moderate pace costs more than a flood.** Each time output
+  arrives the text is repainted and the effect chain runs again, up to once
+  per frame; output that comes faster than that is shown 25 times a second.
+  Fullscreen, log lines arriving 60 times a second took about 600 ms/s of GPU
+  time and (before text was drawn in batches) 520 to 640 ms/s of CPU time,
+  against about 380 and 320 at 120 lines a second.
 - **Typing is not cheaper per key.** Each key press still runs the whole effect
   chain (burn-in and bloom), about 10 ms of GPU time on the test machine.
 - **CPU time when idle is not lower on a 60 Hz display.** Upstream measured
