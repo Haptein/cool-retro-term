@@ -22,10 +22,11 @@ import QtQuick
 // Clock driving the animated effects (noise, glowing line, sync, jitter,
 // flickering and burn-in decay) of one window.
 //
-// A plain timer advances time at the requested rate, so the window is only
-// redrawn when time (or the terminal content) actually changes. A per-frame
-// animation would make Qt Quick render and present the window on every display
-// refresh, even on the frames where nothing changed.
+// Time advances at the requested rate, so the window is only redrawn when time
+// (or the terminal content) actually changes. A per-frame animation would make
+// Qt Quick render and present the window on every display refresh, even on the
+// frames where nothing changed. The FramePacer of the window decides when
+// exactly, to keep the frames evenly spaced on the display.
 QtObject {
     id: timeManager
 
@@ -123,11 +124,7 @@ QtObject {
         time = seconds
     }
 
-    property var driver: Timer {
-        interval: Math.max(1, Math.round(1000 / Math.max(1, timeManager.fps)))
-        repeat: true
-        running: timeManager.exposed && timeManager.animatedEffects && !timeManager.frozen
-        onRunningChanged: if (running) timeManager._advance()
-        onTriggered: timeManager._advance()
-    }
+    // What advances the clock (the FramePacer of the window) runs while this
+    // is set, at fps, calling _advance().
+    readonly property bool running: exposed && animatedEffects && !frozen
 }

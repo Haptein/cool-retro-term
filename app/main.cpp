@@ -21,6 +21,7 @@
 #include <fileio.h>
 #include <fontlistmodel.h>
 #include <fontmanager.h>
+#include <framepacer.h>
 #include <powermonitor.h>
 #include <windowmonitor.h>
 
@@ -113,6 +114,7 @@ int main(int argc, char *argv[])
     qmlRegisterType<FontManager>("CoolRetroTerm", 1, 0, "FontManager");
     qmlRegisterType<WindowMonitor>("CoolRetroTerm", 1, 0, "WindowMonitor");
     qmlRegisterType<PowerMonitor>("CoolRetroTerm", 1, 0, "PowerMonitor");
+    qmlRegisterType<FramePacer>("CoolRetroTerm", 1, 0, "FramePacer");
     qmlRegisterUncreatableType<FontListModel>("CoolRetroTerm", 1, 0, "FontListModel", "FontListModel is created by FontManager");
 
 #if !defined(Q_OS_MAC)

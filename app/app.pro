@@ -23,6 +23,7 @@ HEADERS += \
     fileio.h \
     fontmanager.h \
     fontlistmodel.h \
+    framepacer.h \
     powermonitor.h \
     windowmonitor.h
 
@@ -30,6 +31,7 @@ SOURCES += main.cpp \
     fileio.cpp \
     fontmanager.cpp \
     fontlistmodel.cpp \
+    framepacer.cpp \
     powermonitor.cpp \
     windowmonitor.cpp
 

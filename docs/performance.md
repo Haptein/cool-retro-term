@@ -174,6 +174,16 @@ visibly blotchier), computing per-row values in the vertex stage (slower).
   noise of the machine.
 - The battery and idle rates were measured by forcing the state
   (`CRT_BENCH_BATTERY=1`, and an idle timeout of 2 s instead of 60 s).
+- **The effects are drawn in step with the display.** The clock of the
+  effects is advanced when the display is ready for a frame instead of by a
+  free-running timer, which used to put two frames into one refresh or none
+  about 1.6 times a second at 60 fps on a 60 Hz display (visible as stutter in
+  the glowing line). What is left, a few late frames in ten seconds, comes
+  from the desktop: an empty Qt Quick window with one animation shows the
+  same. The cost of a frame is unchanged. The rate reached is the refresh
+  rate divided by a whole number, the nearest to the rate set: on a 60 Hz
+  display a setting of 45 gives 60 and a setting of 25 gives 30. Measured at
+  60 Hz only.
 - **The blinking cursor is only switched between two pictures while its
   burn-in trail is shorter than a blink** (0.45 s). The trail of a cursor
   hidden this way is slightly brighter than before, and is cut short when

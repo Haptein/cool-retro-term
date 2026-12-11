@@ -51,6 +51,13 @@ ApplicationWindow {
         onBattery: powerMonitor.onBattery
     }
 
+    // Advances the clock in step with the display.
+    property FramePacer framePacer: FramePacer {
+        window: terminalWindow
+        rate: timeManager.running ? timeManager.fps : 0
+        onTick: timeManager._advance()
+    }
+
     minimumWidth: 320
     minimumHeight: 240
 
