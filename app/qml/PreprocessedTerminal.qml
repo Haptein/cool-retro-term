@@ -117,7 +117,7 @@ Item{
         fullCursorHeight: true
         blinkingCursor: appSettings.blinkingCursor
         wheelScrollLines: appSettings.wheelScrollLines
-        touchpadScrollSpeed: appSettings.touchpadScrollSpeed
+        touchpadScrollSpeed: appSettings.touchpadScrollSpeed * appSettings.touchpadScrollFactor
 
         // Activity keeps the effects at their full rate (see TimeManager).
         // Keys are only observed here, the terminal still handles them.

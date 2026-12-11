@@ -53,10 +53,13 @@ QtObject {
     property int effectsFpsIdle: 10
     property int idleTimeout: 60
 
-    // Scrolling: lines for one notch of a mouse wheel, and how far the text
-    // moves on a touchpad compared to the fingers.
-    property int wheelScrollLines: 3
+    // Scrolling: lines for one notch of a mouse wheel, and the speed of the
+    // touchpad. At a speed of 1 the text moves touchpadScrollFactor times as
+    // far as the fingers. That and the 5 lines of the wheel were chosen to
+    // feel like GNOME Terminal.
+    property int wheelScrollLines: 5
     property real touchpadScrollSpeed: 1.0
+    readonly property real touchpadScrollFactor: 4.0
     property bool verbose: false
 
     property real bloomQuality: 0.5
