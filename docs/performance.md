@@ -124,7 +124,7 @@ and the last four against the fork as it was before them.
 | Font colour conversion without a division per pixel | A frame costs about 5% less GPU time (2.11 → 2.00 ms fullscreen). Colours differ by at most 1/255 in a few pixels. |
 | Two pictures for the blinking cursor | Idle with a blinking cursor: GPU −12 to −14%, which removes about three quarters of what blinking costs over a steady cursor. Nothing otherwise. Costs the buffer mentioned under Memory. |
 | Idle rate of 0 | With a blinking cursor 12 → 2 frames/s when idle, GPU 2.5% → 0.3%. A steady cursor draws nothing at all. |
-| Plain text drawn in batches | Repainting a full screen of text: 8.0 → 1.9 ms of CPU. With log lines arriving 30 times a second: CPU −36% (376 → 240 ms/s), render thread −55%; at 60 lines a second about −30%. GPU time is unchanged. Not for fonts with ligatures (Fira Code and the like), which are drawn as before. |
+| Plain text drawn in batches | Repainting a full screen of text: 8.0 → 1.9 ms of CPU. With log lines arriving 30 times a second: CPU −36% (376 → 240 ms/s), render thread −55%; at 60 lines a second about −30%. GPU time is unchanged. Heavy output finishes about 3% sooner (measured on a 3440x1440 display: 1.68 → 1.62 s with short lines, 1.95 → 1.90 s with long lines). Endless output still takes one full core, of which the render thread uses less (log lines: 101 → 45 ms/s), so about 5% more output gets through; frame rate and GPU time are as before. Not for fonts with ligatures (Fira Code and the like), which are drawn as before. |
 
 At the same frame rate (optimized code forced to 240 fps on the 240 Hz
 display) an idle frame costs 23% less GPU time, 17% with a blinking cursor.
