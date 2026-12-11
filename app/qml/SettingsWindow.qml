@@ -27,10 +27,19 @@ import QtQuick.Dialogs
 ApplicationWindow {
     readonly property real tabButtonPadding: 10
 
+    readonly property int contentMargin: 16
+    // What the tallest tab needs to show all of its settings.
+    readonly property int fittingHeight: bar.height + tabs.implicitHeight + 2 * contentMargin
+
     id: settings_window
     title: qsTr("Settings")
     width: 640
     height: 520
+    minimumWidth: 520
+    minimumHeight: 320
+
+    // Open tall enough for the tallest tab, where the screen allows.
+    Component.onCompleted: height = Math.max(height, Math.min(fittingHeight, Screen.desktopAvailableHeight - 100))
 
     Item {
         anchors { fill: parent; }
@@ -56,21 +65,50 @@ ApplicationWindow {
             }
         }
 
-        StackLayout {
+        // A tab that does not fit in the window is scrolled. Squeezing it
+        // makes its settings overlap.
+        ScrollView {
+            id: scrollView
+            readonly property Item currentTab: tabs.children[tabs.currentIndex]
+            // What the tab needs. Not a binding: a layout announces its
+            // implicit height again while it is being resized.
+            property int tabHeight: 0
+            readonly property bool scrolling: tabHeight > height
+
+            function updateTabHeight() {
+                tabHeight = currentTab ? Math.ceil(currentTab.implicitHeight) : 0
+            }
+            onCurrentTabChanged: updateTabHeight()
+            Component.onCompleted: updateTabHeight()
+            Connections {
+                target: scrollView.currentTab
+                function onImplicitHeightChanged() { Qt.callLater(scrollView.updateTabHeight) }
+            }
+
             anchors {
                 top: bar.bottom
                 left: parent.left
                 right: parent.right
                 bottom: parent.bottom
-                margins: 16
+                margins: contentMargin
             }
+            clip: true
+            rightPadding: scrolling ? ScrollBar.vertical.width + 4 : 0
+            contentWidth: availableWidth
+            contentHeight: tabs.height
 
-            currentIndex: bar.currentIndex
+            StackLayout {
+                id: tabs
+                width: scrollView.availableWidth
+                height: Math.max(scrollView.tabHeight, scrollView.height)
 
-            SettingsGeneralTab { }
-            SettingsTerminalTab { }
-            SettingsEffectsTab { }
-            SettingsAdvancedTab { }
+                currentIndex: bar.currentIndex
+
+                SettingsGeneralTab { }
+                SettingsTerminalTab { }
+                SettingsEffectsTab { }
+                SettingsAdvancedTab { }
+            }
         }
     }
 }
