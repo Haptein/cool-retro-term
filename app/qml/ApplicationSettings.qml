@@ -52,6 +52,11 @@ QtObject {
     property int effectsFpsBattery: 30
     property int effectsFpsIdle: 10
     property int idleTimeout: 60
+
+    // Scrolling: lines for one notch of a mouse wheel, and how far the text
+    // moves on a touchpad compared to the fingers.
+    property int wheelScrollLines: 3
+    property real touchpadScrollSpeed: 1.0
     property bool verbose: false
 
     property real bloomQuality: 0.5
@@ -169,6 +174,8 @@ QtObject {
             "effectsFpsBattery": effectsFpsBattery,
             "effectsFpsIdle": effectsFpsIdle,
             "idleTimeout": idleTimeout,
+            "wheelScrollLines": wheelScrollLines,
+            "touchpadScrollSpeed": touchpadScrollSpeed,
             "windowScaling": windowScaling,
             "showTerminalSize": showTerminalSize,
             "fontScaling": fontScaling,
@@ -258,6 +265,8 @@ QtObject {
         effectsFpsBattery = settings.effectsFpsBattery !== undefined ? settings.effectsFpsBattery : effectsFpsBattery
         effectsFpsIdle = settings.effectsFpsIdle !== undefined ? settings.effectsFpsIdle : effectsFpsIdle
         idleTimeout = settings.idleTimeout !== undefined ? settings.idleTimeout : idleTimeout
+        wheelScrollLines = settings.wheelScrollLines !== undefined ? settings.wheelScrollLines : wheelScrollLines
+        touchpadScrollSpeed = settings.touchpadScrollSpeed !== undefined ? settings.touchpadScrollSpeed : touchpadScrollSpeed
         windowScaling = settings.windowScaling
                 !== undefined ? settings.windowScaling : windowScaling
 

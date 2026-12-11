@@ -116,6 +116,8 @@ Item{
 
         fullCursorHeight: true
         blinkingCursor: appSettings.blinkingCursor
+        wheelScrollLines: appSettings.wheelScrollLines
+        touchpadScrollSpeed: appSettings.touchpadScrollSpeed
 
         // Activity keeps the effects at their full rate (see TimeManager).
         // Keys are only observed here, the terminal still handles them.
@@ -247,7 +249,11 @@ Item{
                wheel.angleDelta.y > 0 ? zoomIn.trigger() : zoomOut.trigger();
             } else {
                 var coord = correctDistortion(wheel.x, wheel.y);
-                kterminal.simulateWheel(coord.x, coord.y, wheel.buttons, wheel.modifiers, wheel.angleDelta);
+                // What a touchpad reports is a distance on screen; the
+                // terminal is drawn at another scale.
+                var pixelScale = (1 + frameSize * 2) * kterminal.totalHeight / height;
+                var pixelDelta = Qt.point(wheel.pixelDelta.x * pixelScale, wheel.pixelDelta.y * pixelScale);
+                kterminal.simulateWheel(coord.x, coord.y, wheel.buttons, wheel.modifiers, wheel.angleDelta, pixelDelta);
             }
         }
         onDoubleClicked: function(mouse) {

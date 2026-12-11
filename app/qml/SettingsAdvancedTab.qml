@@ -70,6 +70,51 @@ ColumnLayout {
     }
 
     GroupBox {
+        title: qsTr("Scrolling")
+        Layout.fillWidth: true
+        padding: appSettings.defaultMargin
+        GridLayout {
+            anchors.fill: parent
+            columns: 4
+
+            Label {
+                text: qsTr("Mouse Wheel Lines")
+            }
+            Slider {
+                Layout.fillWidth: true
+                Layout.columnSpan: 2
+                id: wheelScrollLinesSlider
+                onMoved: appSettings.wheelScrollLines = Math.round(value)
+                stepSize: 1
+                snapMode: Slider.SnapAlways
+                from: 1
+                to: 15
+                value: appSettings.wheelScrollLines
+            }
+            SizedLabel {
+                text: Math.round(wheelScrollLinesSlider.value)
+            }
+            Label {
+                text: qsTr("Touchpad Speed")
+            }
+            Slider {
+                Layout.fillWidth: true
+                Layout.columnSpan: 2
+                id: touchpadScrollSpeedSlider
+                onMoved: appSettings.touchpadScrollSpeed = Math.round(value * 10) / 10
+                stepSize: 0.1
+                snapMode: Slider.SnapAlways
+                from: 0.1
+                to: 3
+                value: appSettings.touchpadScrollSpeed
+            }
+            SizedLabel {
+                text: Math.round(touchpadScrollSpeedSlider.value * 100) + "%"
+            }
+        }
+    }
+
+    GroupBox {
         title: qsTr("Performance")
         Layout.fillWidth: true
         Layout.fillHeight: true
