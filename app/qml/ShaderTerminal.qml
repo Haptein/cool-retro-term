@@ -316,6 +316,13 @@ Item {
         property real frameShininess: appSettings.frameShininess
         property real frameSize: parent.frameSize
 
+        // Text drawn at the resolution of the screen has lines one pixel
+        // thin, which the curvature makes uneven unless the light is
+        // averaged (see the shader). Fonts drawn small and scaled up are
+        // sampled as before.
+        property size sourceSize: appSettings.lowResolutionFont || !source
+                                  ? Qt.size(0, 0) : source.textureSize
+
         blending: false
         visible: false
 
@@ -337,7 +344,7 @@ Item {
                                     staticShader.bloomSource, staticShader.bloom, staticShader.screenCurvature,
                                     staticShader.chromaColor, staticShader.rgbShift, staticShader.screen_brightness,
                                     staticShader.frameShininess, staticShader.frameSize, staticShader.fragmentShader,
-                                    staticShader.fontColor, staticShader.backgroundColor,
+                                    staticShader.fontColor, staticShader.backgroundColor, staticShader.sourceSize,
                                     appSettings.bloomQuality, appSettings.windowScaling]
     on_StaticSignatureChanged: {
         _invalidateCursorPicture()
