@@ -17,6 +17,8 @@ layout(location = 0) in vec2 qt_TexCoord0;
 layout(location = 1) in float vBrightness;
 layout(location = 2) in float vDistortionScale;
 layout(location = 3) in float vDistortionFreq;
+layout(location = 4) in vec2 vNoiseOffset;
+layout(location = 5) in vec2 vNoiseFlip;
 
 layout(location = 0) out vec4 fragColor;
 
@@ -144,7 +146,7 @@ void main() {
     float dst = sin((coords.y + time) * vDistortionFreq);
     coords.x += dst * vDistortionScale;
 
-    vec4 noiseTexel = texture(noiseSource, scaleNoiseSize * coords + vec2(fract(time / 0.051), fract(time / 0.237)));
+    vec4 noiseTexel = texture(noiseSource, scaleNoiseSize * coords * vNoiseFlip + vNoiseOffset);
 
     vec2 txt_coords = coords + (noiseTexel.ba - vec2(0.5)) * jitterDisplacement * jitter;
 
