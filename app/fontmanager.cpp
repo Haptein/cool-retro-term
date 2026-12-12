@@ -251,6 +251,13 @@ void FontManager::populateBundledFonts()
         13,
         true);
     addBundledFont(
+        "INCONSOLATA_SCALED",
+        "Inconsolata",
+        ":/fonts/inconsolata/InconsolataNerdFontMono-Regular.ttf",
+        1.0,
+        14,
+        true);
+    addBundledFont(
         "UNSCII_8_SCALED",
         "Unscii 8",
         ":/fonts/unscii/unscii-8.ttf",
@@ -365,6 +372,13 @@ void FontManager::populateBundledFonts()
         32,
         false);
     addBundledFont(
+        "INCONSOLATA",
+        "Inconsolata",
+        ":/fonts/inconsolata/InconsolataNerdFontMono-Regular.ttf",
+        1.0,
+        32,
+        false);
+    addBundledFont(
         "DEPARTURE_MONO_SCALED",
         "Departure Mono",
         ":/fonts/departure-mono/DepartureMonoNerdFontMono-Regular.otf",
@@ -452,8 +466,20 @@ void FontManager::updateFilteredFonts()
     }
 
     if (!fontNameFound && !filtered.isEmpty()) {
-        if (m_fontName != filtered.first().name) {
-            m_fontName = filtered.first().name;
+        // A typeface bundled for both kinds of rendering stays selected when
+        // the rendering changes.
+        const FontEntry *current = findFontByName(m_fontName);
+        QString replacement = filtered.first().name;
+        if (current && !current->source.isEmpty()) {
+            for (const FontEntry &font : filtered) {
+                if (font.source == current->source) {
+                    replacement = font.name;
+                    break;
+                }
+            }
+        }
+        if (m_fontName != replacement) {
+            m_fontName = replacement;
             emit fontNameChanged();
         }
     }
